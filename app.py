@@ -10,11 +10,11 @@ import streamlit as st
 from streamlit_autorefresh import st_autorefresh
 
 from data_loader import (
-    _default_data_dir,
     apply_activity_filters,
     apply_sales_filters,
     format_currency,
     load_all,
+    resolve_data_dir,
 )
 from insights import generate_insights
 
@@ -24,17 +24,14 @@ st.set_page_config(
     layout="wide",
 )
 
-DEFAULT_DATA_DIR = _default_data_dir()
-
-
 def _multiselect_options(series: pd.Series) -> list[str]:
     return sorted(series.dropna().astype(str).unique().tolist())
 
 
 def render_data_settings() -> tuple[Path, bool, int]:
     st.sidebar.header("데이터 설정")
-    data_dir = Path(
-        st.sidebar.text_input("데이터 폴더 경로", value=str(DEFAULT_DATA_DIR))
+    data_dir = resolve_data_dir(
+        st.sidebar.text_input("데이터 폴더 경로", value=".")
     )
     st.sidebar.divider()
     st.sidebar.subheader("자동 새로고침")

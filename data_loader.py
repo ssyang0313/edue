@@ -9,10 +9,19 @@ import pandas as pd
 import streamlit as st
 
 DATASET_NAMES = ("sales_data", "customer_data", "activity_data")
+SCRIPT_DIR = Path(__file__).resolve().parent
 
 
 def _default_data_dir() -> Path:
-    return Path(__file__).resolve().parent.parent / "실습자료"
+    return SCRIPT_DIR
+
+
+def resolve_data_dir(data_dir: Path | str) -> Path:
+    """상대 경로는 스크립트와 같은 폴더를 기준으로 해석."""
+    path = Path(data_dir).expanduser()
+    if not path.is_absolute():
+        path = SCRIPT_DIR / path
+    return path.resolve()
 
 
 def resolve_data_file(data_dir: Path, base_name: str) -> Optional[Path]:
@@ -112,9 +121,10 @@ def get_data_mtime_keys(data_dir: Path) -> tuple[str, str, str]:
     )
 
 
-def load_all(data_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    keys = get_data_mtime_keys(data_dir)
-    return load_crm_data(str(data_dir.resolve()), *keys)
+def load_all(data_dir: Path | str) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    resolved = resolve_data_dir(data_dir)
+    keys = get_data_mtime_keys(resolved)
+    return load_crm_data(str(resolved), *keys)
 
 
 def apply_sales_filters(
